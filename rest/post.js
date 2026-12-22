@@ -34,7 +34,8 @@ app.get(['/student','/stu','/students'],(req,res)=>{
     res.send(students)
 }else
      {
-    res.send(students.filter ((ss)=>String(ss[filter]).toLowerCase().includes(value.toLowerCase())))
+    res.send(students.filter ((ss)=>String(ss[filter]).toLowerCase().includes
+    (value.toLowerCase())))
 }
 }) 
 
@@ -67,7 +68,21 @@ app.post(['/student','/stu','/students '],(req,res)=>{
 
 app.put(['/student/:id','/stu/:id','/students/:id'],(req,res)=>{
         console.log(req);
-          const id = parseInt(req.params.id)
+            const id = parseInt(req.params.id)
+        if(isNaN(id)){
+                return res.status(400).send("Id not found please enter valid id")
+        }
+        const stindex= students.findIndex((stu)=>stu.id===id);
+        if(stindex === -1){ 
+            res.status(404).send({Msg: 'User id not found'})
+        }
+    const{body} = req
+    students[stindex] = {id:id, ...body};
+    return res.status(200).send({msg:"user Updated" });  
+});
+
+app.patch(['/student/:id','/stu/:id','/students/:id'],(req,res)=>{
+         const id = parseInt(req.params.id)
     if(isNaN(id)){
             return res.status(400).send("Id not found please enter valid id")
     }
@@ -76,9 +91,24 @@ app.put(['/student/:id','/stu/:id','/students/:id'],(req,res)=>{
         res.status(404).send({Msg: 'User id not found'})
     }
     const{body} = req
-    students[stindex] = {id:id, ...body};
-    return res.status(200).send({msg:"user Updated" });  
+    students[stindex] = {...students[stindex],...body};
+    return res.sendStatus(200);
 });
+
+app.delete(['/student/:id','/stu/:id','/students/:id'],(req,res)=>{
+         const id = parseInt(req.params.id)
+    if(isNaN(id)){
+            return res.status(400).send("Id not found please enter valid id")
+    }
+    const stindex= students.findIndex((stu)=>stu.id===id);
+    if(stindex === -1){ 
+        res.status(404).send({Msg: 'User id not found'})
+    }
+    students.splice(stindex,1);
+    res.sendStatus(200);
+});
+
+
 
 app.listen(port,()=>{
     console.log('This port num is 1300')
